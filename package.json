@@ -1,0 +1,23 @@
+{
+  "name": "yeoul-lab",
+  "version": "1.0.0",
+  "description": "여울 · UNIX 파이프 측정 기록과 바이트 실습실",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node tools/build.mjs",
+    "check": "tsc --noEmit && node tools/build.mjs --check",
+    "test": "npm run check && node --test tests/*.test.mjs",
+    "browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,12 @@
+/build/
+/dist/
+/node_modules/
+/yeoul
+/hello
+*.o
+*.pyc
+__pycache__/
+*.yeoul.json
+*.tmp.*
+*.csv
+*.zip

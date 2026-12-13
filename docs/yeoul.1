@@ -1,0 +1,83 @@
+.TH YEOUL 1 "December 2026" "Yeoul 1.0" "User Commands"
+.SH NAME
+yeoul \- pass a byte stream through a UNIX pipeline and measure its flow
+.SH SYNOPSIS
+.B yeoul
+.RB [ \-\-inspect ]
+.RB [ \-\-stats ]
+.RB [ \-\-progress ]
+.RB [ \-\-fast ]
+.RB [ \-\-allow\-tty ]
+.RB [ \-\-report " FILE" ]
+.RB [ \-\-block " N" ]
+.RB [ \-\-expect " N" ]
+.SH DESCRIPTION
+By default yeoul reads standard input and writes the same bytes to standard
+output. It never interprets the data as commands. The reported byte count
+covers accepted writes, including short writes. Successful writes do not
+prove that a downstream process consumed the bytes or committed them to disk.
+.PP
+The elapsed time is measured with CLOCK_MONOTONIC over the transfer loop.
+Read and write durations include blocking, nonblocking polling, and scheduling
+delays during the calls. They are observations at one point in the pipeline.
+The remaining time includes text accounting and progress output.
+.PP
+Use distinct channels for the stream and diagnostics. Do not redirect output
+to the input file. The shell may truncate a file before yeoul starts.
+.SH OPTIONS
+.TP
+.B \-\-inspect
+Read without forwarding. Count bytes accepted from stdin.
+Show a summary unless a report path was given.
+.TP
+.B \-\-stats
+Write a final line of statistics to stderr.
+.TP
+.B \-\-progress
+Also write status lines at transfer boundaries approximately once per
+second. There is no timer update while blocked.
+.TP
+.B \-\-fast
+Skip newline, NUL and UTF-8 analysis. Count time and bytes only.
+.TP
+.B \-\-allow\-tty
+Allow forwarding trusted bytes to a terminal. Cannot be used with inspect.
+.TP
+.BI \-\-report " FILE"
+Publish JSON after the stream ends. Use a new path in a trusted local
+directory supporting hard links. Existing destinations are never replaced.
+A transfer error may result in a partial measurement marked with its status.
+.TP
+.BI \-\-block " N"
+Set the read buffer in bytes, from 1 to 1048576. The default is 65536.
+.TP
+.BI \-\-expect " N"
+Require exactly N bytes at EOF, as an unsigned 64-bit decimal integer.
+This is a final size check. It does not restrict or undo output.
+.TP
+.B \-\-help
+Display usage and exit.
+.TP
+.B \-\-version
+Display the program version and exit.
+.SH EXAMPLES
+.EX
+\&./hello | ./yeoul \-\-report first.json \-\-stats | wc \-c
+\&./yeoul \-\-inspect \-\-stats < hello.c
+.EE
+.SH EXIT STATUS
+0 on success, 1 on input, output, counter or clock failure,
+2 on option or channel errors, 3 on a size mismatch,
+4 for a report failure and 141 if the receiver closes the pipe early.
+A stream error takes precedence over a report error.
+In a shell pipeline check the exit status of each stage.
+.SH FILES
+Open a report in Yeoul.html to inspect counts and timing intervals.
+Reports contain aggregate data, without filenames or stream contents.
+Interrupts may leave no report or an incomplete temporary file.
+.SH SEE ALSO
+.BR wc (1),
+.BR read (2),
+.BR write (2),
+.BR poll (2),
+.BR pipe (7)
